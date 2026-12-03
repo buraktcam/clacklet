@@ -1,0 +1,9 @@
+# Ayar dosyası kişiseldir
+config.json
+config.json.*
+*.tmp
+.clacklet_write_test
+
+# Derlenen exe repoya değil, GitHub Releases sayfasına konur
+build/
+*.exe

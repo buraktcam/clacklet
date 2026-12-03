@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Clacklet overlay</title>
+<style>
+  :root {
+    --radius: 12px; --press: 2px;
+    --idle-bg: rgba(18, 18, 18, .55); --idle-border: rgba(255, 255, 255, .28); --idle-text: #fff;
+    --glow-r: 0px; --glow-s: 0px; --wave-r: 0px;
+  }
+  html, body { margin: 0; background: transparent; overflow: hidden; }
+  #board { position: relative; transition: opacity 600ms ease; }
+  #board.awake { transition: opacity 90ms ease; }
+  .key {
+    position: absolute; box-sizing: border-box;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: var(--radius);
+    background: var(--idle-bg);
+    box-shadow: inset 0 0 0 2px var(--idle-border);
+    color: var(--idle-text);
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif; font-weight: 600; line-height: 1;
+    transition: background-color 60ms, color 60ms, transform 60ms, box-shadow 90ms;
+    user-select: none; white-space: nowrap;
+  }
+  .key.on {
+    background: var(--c);
+    color: var(--ct);
+    box-shadow: inset 0 0 0 2px var(--c), 0 0 var(--glow-r) var(--glow-s) var(--gc);
+    transform: translateY(var(--press));
+  }
+  .wave {
+    position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+    box-shadow: 0 0 0 2px var(--c);
+    animation: wave 480ms cubic-bezier(.2, .7, .3, 1) forwards;
+  }
+  @keyframes wave {
+    from { inset: 0; opacity: .9; }
+    to { inset: calc(var(--wave-r) * -1); opacity: 0; border-radius: calc(var(--radius) + var(--wave-r) * .6); }
+  }
+</style>
+<script src="/assets/layout.js"></script>
+</head>
+<body>
+<div id="board" class="awake"></div>
+<script>
+(() => {
+  const board = document.getElementById('board');
+  const root = document.documentElement.style;
+  const preview = new URLSearchParams(location.search).has('preview');
+  let byId = null, cfg = null, previewConfig = false;
+  let down = new Set(), els = {};
+  let lastActivity = performance.now();
+
+  function loadCatalog() {
+    return fetch('/api/keyboard').then(r => r.json()).then(d => {
+      byId = {};
+      for (const k of d.keys) byId[k.id] = k;
+      render();
+    }).catch(() => {});
+  }
+
+  function applyTheme(c) {
+    const a = c.opacity / 100;
+    root.setProperty('--radius', c.radius + 'px');
+    root.setProperty('--press', c.pressEffect ? '2px' : '0px');
+    const g = Clacklet.glowRadius(c);
+    root.setProperty('--glow-r', g + 'px');
+    root.setProperty('--glow-s', Math.round(g * 0.15) + 'px');
+    root.setProperty('--wave-r', Clacklet.waveRadius(c) + 'px');
+    if (c.style === 'light') {
+      root.setProperty('--idle-bg', `rgba(255,255,255,${a})`);
+      root.setProperty('--idle-border', `rgba(30,30,28,${Math.min(1, a * 0.5 + 0.15)})`);
+      root.setProperty('--idle-text', '#1e1e1c');
+    } else {
+      root.setProperty('--idle-bg', `rgba(18,18,18,${a})`);
+      root.setProperty('--idle-border', `rgba(255,255,255,${Math.min(1, a * 0.35 + 0.12)})`);
+      root.setProperty('--idle-text', '#ffffff');
+    }
+  }
+
+  function render() {
+    if (!byId || !cfg) return;
+    applyTheme(cfg);
+    const L = Clacklet.compute(cfg, byId);
+    board.textContent = '';
+    els = {};
+    board.style.width = L.width + 'px';
+    board.style.height = L.height + 'px';
+    for (const it of L.items) {
+      const el = document.createElement('div');
+      const color = it.cfg.color || cfg.accent;
+      el.className = 'key';
+      el.style.left = it.x + 'px';
+      el.style.top = it.y + 'px';
+      el.style.width = it.w + 'px';
+      el.style.height = it.h + 'px';
+      el.style.fontSize = Clacklet.fontSize(it.cat.label, it.w, cfg.size) + 'px';
+      el.style.setProperty('--c', color);
+      el.style.setProperty('--ct', Clacklet.textOn(color));
+      el.style.setProperty('--gc', Clacklet.rgba(color, 0.75));
+      el.textContent = it.cat.label;
+      if (down.has(it.id)) el.classList.add('on');
+      board.appendChild(el);
+      els[it.id] = el;
+    }
+  }
+
+  function setDown(list) {
+    const next = new Set(list);
+    for (const id of next) {
+      if (!down.has(id) && els[id]) {
+        els[id].classList.add('on');
+        if (cfg && cfg.wave) {
+          const w = document.createElement('span');
+          w.className = 'wave';
+          w.addEventListener('animationend', () => w.remove());
+          els[id].appendChild(w);
+        }
+      }
+    }
+    for (const id of down) if (!next.has(id) && els[id]) els[id].classList.remove('on');
+    if (next.size || down.size) wake();
+    down = next;
+  }
+
+  // Idle behavior: after `delay` seconds without key activity the board
+  // fades or hides, and the next press brings it back at once.
+  function wake() {
+    lastActivity = performance.now();
+    board.classList.add('awake');
+    board.style.opacity = '1';
+  }
+  setInterval(() => {
+    if (!cfg || preview || cfg.idle.mode === 'always' || down.size) {
+      board.style.opacity = '1';
+      return;
+    }
+    if (performance.now() - lastActivity >= cfg.idle.delay * 1000) {
+      board.classList.remove('awake');
+      board.style.opacity = cfg.idle.mode === 'hide' ? '0' : String(cfg.idle.opacity / 100);
+    }
+  }, 200);
+
+  const es = new EventSource('/events');
+  es.onopen = () => { if (!byId) loadCatalog(); };
+  es.addEventListener('keys', e => setDown(JSON.parse(e.data).down));
+  es.addEventListener('config', e => {
+    if (previewConfig) return;
+    cfg = JSON.parse(e.data);
+    render();
+    wake(); // show the board after a settings change, then idle again
+  });
+  es.onerror = () => setDown([]);
+  loadCatalog();
+
+  // The settings page shows unsaved changes through postMessage.
+  if (preview) {
+    window.addEventListener('message', e => {
+      if (e.origin !== location.origin || !e.data || e.data.type !== 'preview-config') return;
+      previewConfig = true;
+      cfg = e.data.config;
+      render();
+    });
+  }
+})();
+</script>
+</body>
+</html>

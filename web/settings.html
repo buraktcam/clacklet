@@ -1,0 +1,544 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clacklet · Ayarlar</title>
+<link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
+<style>
+  :root {
+    --bg: #f6f5f2; --card: #ffffff; --text: #1e1e1c; --muted: #6b6a66; --line: #e3e1db;
+    --field: #f1efe8; --primary: #1e1e1c; --on-primary: #fff; --ok: #3b6d11; --warn-bg: #faeeda; --warn: #854f0b;
+    --kb-key: #f1efe8; --kb-border: #d3d1c7; --grid: rgba(0,0,0,.06);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #141413; --card: #1e1e1c; --text: #f1efe8; --muted: #a3a29c; --line: #2f2f2c;
+            --field: #2a2a27; --primary: #f1efe8; --on-primary: #1e1e1c; --ok: #97c459; --warn-bg: #412402; --warn: #fac775;
+            --kb-key: #2a2a27; --kb-border: #3a3a36; --grid: rgba(255,255,255,.06); }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 15px/1.5 "Segoe UI", system-ui, -apple-system, sans-serif; }
+  main { max-width: 1040px; margin: 0 auto; padding: 28px 24px 0; }
+  header { display: flex; align-items: center; gap: 14px; margin-bottom: 20px; }
+  header img { width: 44px; height: 44px; }
+  h1 { font-size: 26px; font-weight: 700; letter-spacing: -0.03em; margin: 0; line-height: 1.1;
+       display: flex; align-items: baseline; gap: 8px; }
+  .by { font-size: 12px; font-weight: 500; letter-spacing: 0; color: var(--muted); background: var(--field);
+        border-radius: 6px; padding: 2px 7px; }
+  .by b { color: var(--text); font-weight: 600; }
+  footer { text-align: center; color: var(--muted); font-size: 12px; margin: 28px 0 4px; }
+  footer b { color: var(--text); font-weight: 600; }
+  header p { margin: 0; color: var(--muted); font-size: 13px; }
+  .grid2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; margin-top: 20px; }
+  @media (max-width: 760px) { .grid2 { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; }
+  .card + .card { margin-top: 20px; }
+  .card h2 { font-size: 15px; font-weight: 600; margin: 0; }
+  .card h3 { font-size: 13px; font-weight: 600; margin: 18px 0 8px; }
+  .head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+  .stage { border-radius: 10px; min-height: 200px; display: flex; align-items: center; justify-content: center;
+           overflow: hidden; background: #1e1e1c; padding: 20px; }
+  .stage.light { background: #cfcdc4; }
+  .stage.check { background: repeating-conic-gradient(#d9d7d0 0 25%, #f4f3ef 0 50%) 0 0 / 20px 20px; }
+  .stage iframe { border: 0; background: transparent; display: block; transform-origin: center; }
+  .empty { color: #a3a29c; font-size: 14px; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 9px; padding: 2px; gap: 2px; flex-wrap: wrap; }
+  .seg button { border: 0; background: transparent; color: var(--muted); padding: 5px 12px; border-radius: 7px;
+                font: inherit; font-size: 13px; cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: var(--field); color: var(--text); }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 10px 0 0; flex-wrap: wrap; }
+  .hint { color: var(--muted); font-size: 13px; margin: 8px 0 0; }
+  .f { display: block; margin: 0 0 16px; }
+  .f > span { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+  .f > span b { color: var(--text); font-weight: 500; }
+  input[type=range] { width: 100%; accent-color: var(--accent, #EF9F27); }
+  input[type=range]:disabled { opacity: .4; }
+  .swatches { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .sw { width: 28px; height: 28px; border-radius: 8px; border: 2px solid transparent; cursor: pointer; padding: 0;
+        box-shadow: inset 0 0 0 1px rgba(0,0,0,.18); }
+  .sw[aria-pressed="true"] { border-color: var(--text); }
+  input[type=color] { width: 36px; height: 30px; border: 1px solid var(--line); border-radius: 8px; background: var(--field); padding: 2px; cursor: pointer; }
+  .check { display: flex; align-items: center; gap: 8px; font-size: 14px; margin: 0 0 12px; cursor: pointer; }
+  .btn { border: 1px solid var(--line); background: var(--card); color: var(--text); border-radius: 9px;
+         padding: 7px 14px; font: inherit; font-size: 14px; cursor: pointer; }
+  .btn.small { padding: 4px 10px; font-size: 13px; }
+  .btn.primary { background: var(--primary); color: var(--on-primary); border-color: var(--primary); }
+  .btn:active { transform: scale(.98); }
+  .url { display: flex; gap: 8px; }
+  .url input { flex: 1; min-width: 0; border: 1px solid var(--line); background: var(--field); color: var(--text);
+               border-radius: 9px; padding: 8px 10px; font: 13px/1.2 ui-monospace, Consolas, monospace; }
+  ol { margin: 0; padding-left: 20px; } ol li { margin: 4px 0; font-size: 14px; }
+  code { background: var(--field); padding: 1px 6px; border-radius: 5px; font-size: 13px; }
+  .live { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #b4b2a9; }
+  .dot.on { background: #639922; }
+  /* keyboard picker and layout editor */
+  .kb { position: relative; width: 100%; user-select: none; }
+  .kb button, .ed .k {
+    position: absolute; border: 1px solid var(--kb-border); background: var(--kb-key); color: var(--text);
+    border-radius: 6px; font: 500 12px/1 "Segoe UI", system-ui, sans-serif; padding: 0; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; white-space: nowrap; overflow: hidden;
+  }
+  .kb button:hover { border-color: var(--muted); }
+  .kb button.sel { background: var(--kc); border-color: var(--kc); color: var(--kt); }
+  .ed { position: relative; width: 100%; border: 1px dashed var(--line); border-radius: 10px; margin-top: 10px; touch-action: none;
+        background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px); }
+  .ed .k { background: var(--kc); border-color: var(--kc); color: var(--kt); cursor: grab; }
+  .ed .k.drag { cursor: grabbing; opacity: .85; z-index: 2; }
+  .warn { background: var(--warn-bg); color: var(--warn); border-radius: 9px; padding: 8px 12px; font-size: 13px; margin-top: 10px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); border-radius: 9px; padding: 3px 4px 3px 10px; font-size: 13px; }
+  .chip input[type=color] { width: 26px; height: 24px; padding: 1px; border-radius: 6px; }
+  .chip .x { border: 0; background: transparent; color: var(--muted); cursor: pointer; font-size: 14px; padding: 0 4px; }
+  .chip.custom { border-color: var(--text); }
+  .savebar { position: sticky; bottom: 0; margin-top: 20px; background: var(--bg); border-top: 1px solid var(--line);
+             padding: 12px 0 16px; display: flex; gap: 10px; align-items: center; justify-content: flex-end; flex-wrap: wrap; }
+  .savebar .msg { margin-right: auto; font-size: 13px; color: var(--muted); }
+  .savebar .msg.ok { color: var(--ok); }
+  [hidden] { display: none !important; }
+</style>
+<script src="/assets/layout.js"></script>
+</head>
+<body>
+<main>
+  <header>
+    <img src="/assets/logo.svg" alt="">
+    <div>
+      <h1>clacklet <span class="by">by <b>buto</b></span></h1>
+      <p>Yayın için tuş overlay'i. Sadece seçtiğin tuşlar dinlenir.</p>
+    </div>
+  </header>
+
+  <section class="card">
+    <div class="head">
+      <h2>Önizleme</h2>
+      <div class="seg" id="bgSeg">
+        <button data-bg="dark" aria-pressed="true">Koyu</button>
+        <button data-bg="light" aria-pressed="false">Açık</button>
+        <button data-bg="check" aria-pressed="false">Şeffaf</button>
+      </div>
+    </div>
+    <div class="stage" id="stage">
+      <iframe id="pv" src="/overlay?preview=1" title="Overlay önizleme"></iframe>
+      <span class="empty" id="emptyMsg" hidden>Hiç tuş seçili değil</span>
+    </div>
+    <div class="row">
+      <span class="live"><span class="dot" id="dot"></span><span id="liveText">Bağlanıyor…</span></span>
+      <span class="hint" style="margin:0">Tuşlarına bas, burada yanmalı. Yeni seçtiğin tuşlar kaydettikten sonra yanar. Boşta davranışı önizlemede çalışmaz.</span>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="head">
+      <h2>Tuşlar <span class="hint" id="count" style="font-weight:400"></span></h2>
+      <div style="display:flex;gap:8px">
+        <button class="btn small" id="onlyWasd">Sadece WASD</button>
+        <button class="btn small" id="clearKeys">Temizle</button>
+      </div>
+    </div>
+    <p class="hint" style="margin:0 0 10px">Overlay'de görünmesini istediğin tuşlara tıkla. Tekrar tıklarsan kaldırılır.</p>
+    <div class="kb" id="picker"></div>
+    <div class="warn" id="privacyWarn" hidden>Çok sayıda harf ve rakam tuşu seçtin. Yayında sohbete ya da başka bir yere yazdıkların overlay'den okunabilir.</div>
+
+    <h3>Yerleşim</h3>
+    <div class="row" style="margin:0">
+      <div class="seg" id="layoutSeg">
+        <button data-layout="keyboard" aria-pressed="true">Klavye düzeni</button>
+        <button data-layout="custom" aria-pressed="false">Serbest</button>
+      </div>
+      <button class="btn small" id="resetLayout" hidden>Klavye düzenine sıfırla</button>
+    </div>
+    <p class="hint" id="layoutHint">Tuşlar klavyedeki gerçek yerlerinde durur.</p>
+    <div class="ed" id="editor" hidden></div>
+
+    <h3>Tuş renkleri</h3>
+    <p class="hint" style="margin:0 0 8px">Renk vermediğin tuşlar vurgu rengini kullanır. Kaldırmak için ×'e bas.</p>
+    <div class="chips" id="chips"></div>
+  </section>
+
+  <div class="grid2">
+    <section class="card" style="margin:0">
+      <h2 style="margin-bottom:14px">Görünüm</h2>
+      <div class="f"><span>Tuş stili</span>
+        <div class="seg" id="styleSeg">
+          <button data-style="dark" aria-pressed="true">Koyu tuşlar</button>
+          <button data-style="light" aria-pressed="false">Açık tuşlar</button>
+        </div>
+      </div>
+      <div class="f"><span>Vurgu rengi</span>
+        <div class="swatches" id="swatches"><input type="color" id="accent" title="Özel renk"></div>
+      </div>
+      <label class="f"><span>Tuş boyutu <b id="sizeV"></b></span><input type="range" id="size" min="24" max="200" step="1"></label>
+      <label class="f"><span>Tuş arası boşluk <b id="gapV"></b></span><input type="range" id="gap" min="0" max="40" step="1"></label>
+      <label class="f"><span>Köşe yuvarlaklığı <b id="radiusV"></b></span><input type="range" id="radius" min="0" max="40" step="1"></label>
+      <label class="f"><span>Basılmamış tuş opaklığı <b id="opacityV"></b></span><input type="range" id="opacity" min="0" max="100" step="1"></label>
+      <label class="check" style="margin:0"><input type="checkbox" id="pressEffect"> Basınca tuş hafifçe insin</label>
+    </section>
+
+    <section class="card" style="margin:0">
+      <h2 style="margin-bottom:14px">Efektler</h2>
+      <label class="check"><input type="checkbox" id="glow"> Parlama</label>
+      <label class="f"><span>Parlama gücü <b id="glowStrengthV"></b></span><input type="range" id="glowStrength" min="0" max="100" step="1"></label>
+      <label class="check"><input type="checkbox" id="wave"> Dalga (her basışta yayılan halka)</label>
+
+      <h2 style="margin:20px 0 12px">Boşta kalınca</h2>
+      <div class="f"><span>Bir süre tuşa basılmazsa</span>
+        <div class="seg" id="idleSeg">
+          <button data-idle="always" aria-pressed="true">Hep görünsün</button>
+          <button data-idle="fade" aria-pressed="false">Silikleşsin</button>
+          <button data-idle="hide" aria-pressed="false">Gizlensin</button>
+        </div>
+      </div>
+      <label class="f"><span>Bekleme süresi <b id="idleDelayV"></b></span><input type="range" id="idleDelay" min="1" max="120" step="1"></label>
+      <label class="f"><span>Silikken opaklık <b id="idleOpacityV"></b></span><input type="range" id="idleOpacity" min="0" max="100" step="1"></label>
+    </section>
+  </div>
+
+  <section class="card" style="margin-top:20px">
+    <h2 style="margin-bottom:12px">OBS'e ekleme</h2>
+    <div class="url">
+      <input id="overlayUrl" readonly>
+      <button class="btn" id="copy">Kopyala</button>
+    </div>
+    <ol style="margin-top:12px">
+      <li>OBS'te <b>Kaynaklar</b> → <b>+</b> → <b>Tarayıcı</b> (Browser) seç.</li>
+      <li>URL alanına yukarıdaki adresi yapıştır.</li>
+      <li>Genişlik ve yükseklik: <code id="obsSize"></code> (tuş ekleyip çıkardıkça değişir, OBS'te de güncelle).</li>
+      <li>"Özel CSS" alanını olduğu gibi bırakabilirsin, arka plan zaten şeffaf.</li>
+    </ol>
+    <p class="hint" id="cfgPath"></p>
+    <div class="warn" id="cfgWarn" hidden></div>
+  </section>
+
+  <footer><b>clacklet</b> by <b>buto</b> · <span id="ver"></span></footer>
+
+  <div class="savebar">
+    <span class="msg" id="savedMsg"></span>
+    <button class="btn" id="reset">Varsayılana dön</button>
+    <button class="btn primary" id="save">Kaydet</button>
+  </div>
+</main>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const presets = ['#EF9F27', '#E24B4A', '#5DCAA5', '#378ADD', '#AFA9EC', '#ED93B1', '#FFFFFF'];
+  const WASD = ['KeyW', 'KeyA', 'KeyS', 'KeyD'];
+  let cfg = null, defaults = null, savedJSON = '', catalog = [], byId = {};
+
+  const clone = o => JSON.parse(JSON.stringify(o));
+  const keyCfg = id => cfg.keys.find(k => k.id === id);
+  const colorOf = k => (k && k.color) || cfg.accent;
+
+  /* ---------- accent swatches ---------- */
+  presets.forEach(c => {
+    const b = document.createElement('button');
+    b.className = 'sw'; b.style.background = c; b.dataset.c = c; b.title = c;
+    b.addEventListener('click', () => { cfg.accent = c; changed(); });
+    $('swatches').insertBefore(b, $('accent'));
+  });
+
+  /* ---------- keyboard picker ---------- */
+  function kbUnit(el) {
+    const maxX = Math.max(...catalog.map(k => k.x + k.w));
+    return Math.floor(el.clientWidth / maxX);
+  }
+
+  function renderPicker() {
+    const el = $('picker');
+    const U = kbUnit(el);
+    const maxY = Math.max(...catalog.map(k => k.y + k.h));
+    el.style.height = Math.ceil(maxY * U) + 'px';
+    el.textContent = '';
+    for (const k of catalog) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = k.label;
+      b.title = k.label;
+      b.style.left = (k.x * U) + 'px';
+      b.style.top = (k.y * U) + 'px';
+      b.style.width = (k.w * U - 4) + 'px';
+      b.style.height = (k.h * U - 4) + 'px';
+      b.style.fontSize = Math.max(10, Math.min(13, U * 0.3)) + 'px';
+      const kc = keyCfg(k.id);
+      if (kc) {
+        const c = colorOf(kc);
+        b.classList.add('sel');
+        b.style.setProperty('--kc', c);
+        b.style.setProperty('--kt', Clacklet.textOn(c));
+      }
+      b.addEventListener('click', () => toggleKey(k.id));
+      el.appendChild(b);
+    }
+  }
+
+  function toggleKey(id) {
+    const i = cfg.keys.findIndex(k => k.id === id);
+    if (i >= 0) cfg.keys.splice(i, 1);
+    else {
+      const cat = byId[id];
+      const k = { id, color: '' };
+      if (cfg.layout === 'custom') { k.x = cat.x; k.y = cat.y; }
+      cfg.keys.push(k);
+    }
+    changed();
+  }
+
+  /* ---------- free layout editor ---------- */
+  function renderEditor() {
+    const el = $('editor');
+    el.hidden = cfg.layout !== 'custom';
+    $('resetLayout').hidden = cfg.layout !== 'custom';
+    $('layoutHint').textContent = cfg.layout === 'custom'
+      ? 'Tuşları sürükleyerek taşı. Yerleri çeyrek tuş aralığına oturur.'
+      : 'Tuşlar klavyedeki gerçek yerlerinde durur.';
+    if (el.hidden) return;
+    const U = kbUnit($('picker'));
+    el.style.backgroundSize = `${U / 4}px ${U / 4}px`;
+    let maxY = 6.5;
+    for (const k of cfg.keys) { const c = byId[k.id]; if (c) maxY = Math.max(maxY, (k.y ?? c.y) + c.h + 1); }
+    el.style.height = Math.ceil(maxY * U) + 'px';
+    el.textContent = '';
+    for (const k of cfg.keys) {
+      const cat = byId[k.id];
+      if (!cat) continue;
+      const d = document.createElement('div');
+      d.className = 'k';
+      d.textContent = cat.label;
+      const c = colorOf(k);
+      d.style.setProperty('--kc', c);
+      d.style.setProperty('--kt', Clacklet.textOn(c));
+      d.style.width = (cat.w * U - 4) + 'px';
+      d.style.height = (cat.h * U - 4) + 'px';
+      d.style.fontSize = Math.max(10, Math.min(13, U * 0.3)) + 'px';
+      const place = () => { d.style.left = (k.x * U) + 'px'; d.style.top = (k.y * U) + 'px'; };
+      place();
+      d.addEventListener('pointerdown', e => {
+        e.preventDefault();
+        d.setPointerCapture(e.pointerId);
+        d.classList.add('drag');
+        const sx = e.clientX, sy = e.clientY, ox = k.x, oy = k.y;
+        const move = ev => {
+          const nx = Math.max(0, Math.round((ox + (ev.clientX - sx) / U) * 4) / 4);
+          const ny = Math.max(0, Math.round((oy + (ev.clientY - sy) / U) * 4) / 4);
+          if (nx !== k.x || ny !== k.y) { k.x = nx; k.y = ny; place(); updatePreview(); updateDirty(); }
+        };
+        const up = () => {
+          d.classList.remove('drag');
+          d.removeEventListener('pointermove', move);
+          d.removeEventListener('pointerup', up);
+          d.removeEventListener('pointercancel', up);
+          renderEditor();
+        };
+        d.addEventListener('pointermove', move);
+        d.addEventListener('pointerup', up);
+        d.addEventListener('pointercancel', up);
+      });
+      el.appendChild(d);
+    }
+  }
+
+  function setLayout(mode) {
+    cfg.layout = mode;
+    if (mode === 'custom') {
+      for (const k of cfg.keys) if (k.x == null || k.y == null) { k.x = byId[k.id].x; k.y = byId[k.id].y; }
+    }
+    changed();
+  }
+
+  /* ---------- per-key colors ---------- */
+  function renderChips() {
+    const el = $('chips');
+    el.textContent = '';
+    if (!cfg.keys.length) { el.innerHTML = '<span class="hint" style="margin:0">Önce yukarıdan tuş seç.</span>'; return; }
+    for (const k of cfg.keys) {
+      const cat = byId[k.id];
+      if (!cat) continue;
+      const chip = document.createElement('span');
+      chip.className = 'chip' + (k.color ? ' custom' : '');
+      const name = document.createElement('span');
+      name.textContent = cat.label;
+      const input = document.createElement('input');
+      input.type = 'color';
+      input.value = colorOf(k).toLowerCase();
+      input.title = cat.label + ' rengi';
+      input.addEventListener('input', e => { k.color = e.target.value.toUpperCase(); changed({ keepChips: true }); chip.classList.add('custom'); x.hidden = false; });
+      input.addEventListener('change', () => renderChips());
+      const x = document.createElement('button');
+      x.className = 'x'; x.type = 'button'; x.textContent = '×'; x.title = 'Vurgu rengine dön';
+      x.hidden = !k.color;
+      x.addEventListener('click', () => { k.color = ''; changed(); });
+      chip.append(name, input, x);
+      el.appendChild(chip);
+    }
+  }
+
+  /* ---------- render ---------- */
+  function seg(id, attr, value) {
+    document.querySelectorAll(`#${id} button`).forEach(b => b.setAttribute('aria-pressed', String(b.dataset[attr] === value)));
+  }
+
+  function updatePreview() {
+    const L = Clacklet.compute(cfg, byId);
+    $('obsSize').textContent = L.items.length ? `${L.width} × ${L.height}` : '—';
+    const pv = $('pv');
+    pv.hidden = !L.items.length;
+    $('emptyMsg').hidden = !!L.items.length;
+    pv.width = Math.max(1, L.width);
+    pv.height = Math.max(1, L.height);
+    const avail = $('stage').clientWidth - 40;
+    const scale = L.width > avail ? avail / L.width : 1;
+    pv.style.transform = scale < 1 ? `scale(${scale})` : '';
+    pv.style.margin = scale < 1 ? `${-(L.height * (1 - scale)) / 2}px ${-(L.width * (1 - scale)) / 2}px` : '0';
+    pv.contentWindow && pv.contentWindow.postMessage({ type: 'preview-config', config: cfg }, location.origin);
+  }
+
+  function updateDirty() {
+    const dirty = JSON.stringify(cfg) !== savedJSON;
+    $('save').textContent = dirty ? 'Kaydet' : 'Kaydedildi';
+    return dirty;
+  }
+
+  function render(opts = {}) {
+    if (!cfg || !catalog.length) return;
+    for (const k of ['size', 'gap', 'radius', 'opacity', 'glowStrength']) {
+      $(k).value = cfg[k];
+      $(k + 'V').textContent = (k === 'opacity' || k === 'glowStrength') ? cfg[k] + '%' : cfg[k] + ' px';
+    }
+    $('idleDelay').value = cfg.idle.delay;
+    $('idleDelayV').textContent = cfg.idle.delay + ' sn';
+    $('idleOpacity').value = cfg.idle.opacity;
+    $('idleOpacityV').textContent = cfg.idle.opacity + '%';
+    $('idleDelay').disabled = cfg.idle.mode === 'always';
+    $('idleOpacity').disabled = cfg.idle.mode !== 'fade';
+    $('glowStrength').disabled = !cfg.glow;
+    $('pressEffect').checked = cfg.pressEffect;
+    $('glow').checked = cfg.glow;
+    $('wave').checked = cfg.wave;
+    $('accent').value = cfg.accent.toLowerCase();
+    document.documentElement.style.setProperty('--accent', cfg.accent);
+    document.querySelectorAll('.sw').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.c.toLowerCase() === cfg.accent.toLowerCase())));
+    seg('styleSeg', 'style', cfg.style);
+    seg('layoutSeg', 'layout', cfg.layout);
+    seg('idleSeg', 'idle', cfg.idle.mode);
+
+    const charCount = cfg.keys.filter(k => byId[k.id] && byId[k.id].char).length;
+    $('privacyWarn').hidden = charCount < 10;
+    $('count').textContent = `· ${cfg.keys.length} tuş seçili`;
+
+    renderPicker();
+    renderEditor();
+    if (!opts.keepChips) renderChips();
+    updatePreview();
+    updateDirty();
+  }
+
+  function changed(opts) { $('savedMsg').textContent = ''; $('savedMsg').className = 'msg'; render(opts); }
+
+  /* ---------- controls ---------- */
+  for (const k of ['size', 'gap', 'radius', 'opacity', 'glowStrength']) {
+    $(k).addEventListener('input', e => { cfg[k] = +e.target.value; changed({ keepChips: true }); });
+  }
+  $('idleDelay').addEventListener('input', e => { cfg.idle.delay = +e.target.value; changed({ keepChips: true }); });
+  $('idleOpacity').addEventListener('input', e => { cfg.idle.opacity = +e.target.value; changed({ keepChips: true }); });
+  for (const k of ['pressEffect', 'glow', 'wave']) {
+    $(k).addEventListener('change', e => { cfg[k] = e.target.checked; changed({ keepChips: true }); });
+  }
+  $('accent').addEventListener('input', e => { cfg.accent = e.target.value.toUpperCase(); changed({ keepChips: true }); });
+  $('accent').addEventListener('change', () => renderChips());
+  document.querySelectorAll('#styleSeg button').forEach(b => b.addEventListener('click', () => { cfg.style = b.dataset.style; changed(); }));
+  document.querySelectorAll('#layoutSeg button').forEach(b => b.addEventListener('click', () => setLayout(b.dataset.layout)));
+  document.querySelectorAll('#idleSeg button').forEach(b => b.addEventListener('click', () => { cfg.idle.mode = b.dataset.idle; changed({ keepChips: true }); }));
+  document.querySelectorAll('#bgSeg button').forEach(b => b.addEventListener('click', () => {
+    $('stage').className = 'stage ' + (b.dataset.bg === 'dark' ? '' : b.dataset.bg);
+    seg('bgSeg', 'bg', b.dataset.bg);
+  }));
+  $('resetLayout').addEventListener('click', () => { for (const k of cfg.keys) { k.x = byId[k.id].x; k.y = byId[k.id].y; } changed(); });
+  $('onlyWasd').addEventListener('click', () => {
+    cfg.keys = WASD.map(id => keyCfg(id) || { id, color: '' });
+    if (cfg.layout === 'custom') for (const k of cfg.keys) if (k.x == null) { k.x = byId[k.id].x; k.y = byId[k.id].y; }
+    changed();
+  });
+  $('clearKeys').addEventListener('click', () => { cfg.keys = []; changed(); });
+  $('pv').addEventListener('load', () => render());
+  window.addEventListener('resize', () => render({ keepChips: true }));
+  window.addEventListener('beforeunload', e => { if (cfg && updateDirty()) { e.preventDefault(); e.returnValue = ''; } });
+
+  $('save').addEventListener('click', async () => {
+    if (!cfg) return;
+    try {
+      const r = await fetch('/api/config', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cfg) });
+      if (!r.ok) throw new Error(await r.text());
+      cfg = await r.json(); savedJSON = JSON.stringify(cfg);
+      $('savedMsg').textContent = 'Kaydedildi, OBS anında güncellendi.';
+      $('savedMsg').className = 'msg ok';
+      $('cfgWarn').hidden = true;
+      render();
+    } catch (err) {
+      $('savedMsg').textContent = 'Kaydedilemedi: ' + err.message;
+    }
+  });
+  $('reset').addEventListener('click', () => { if (!cfg) return; cfg = Object.assign(clone(defaults), { port: cfg.port }); changed(); });
+  $('copy').addEventListener('click', async () => {
+    const input = $('overlayUrl');
+    try { await navigator.clipboard.writeText(input.value); }
+    catch { input.select(); document.execCommand('copy'); }
+    $('copy').textContent = 'Kopyalandı';
+    setTimeout(() => $('copy').textContent = 'Kopyala', 1500);
+  });
+
+  const getJSON = url => fetch(url).then(r => {
+    if (!r.ok) throw new Error(url + ': ' + r.status);
+    return r.json();
+  });
+
+  let loading = false;
+  function load() {
+    if (loading) return;
+    loading = true;
+    Promise.all([getJSON('/api/config'), getJSON('/api/info'), getJSON('/api/keyboard')]).then(([c, info, kb]) => {
+      catalog = kb.keys;
+      byId = {};
+      for (const k of catalog) byId[k.id] = k;
+      cfg = c; savedJSON = JSON.stringify(c); defaults = info.defaults;
+      $('overlayUrl').value = info.overlayUrl;
+      $('cfgPath').textContent = 'Ayar dosyası: ' + info.configPath;
+      $('ver').textContent = 'Sürüm ' + info.version;
+      $('cfgWarn').hidden = !info.configError;
+      $('cfgWarn').textContent = 'Ayar dosyası okunamadı, varsayılan ayarlar kullanılıyor (' + info.configError +
+        '). Kaydedersen eski dosya config.json.yedek olarak saklanır.';
+      $('savedMsg').textContent = ''; $('savedMsg').className = 'msg';
+      render();
+    }).catch(err => {
+      $('savedMsg').textContent = 'Ayarlar yüklenemedi, Clacklet çalışıyor mu? (' + err.message + ')';
+      $('savedMsg').className = 'msg';
+    }).finally(() => { loading = false; });
+  }
+  load();
+
+  const es = new EventSource('/events');
+  es.onopen = () => {
+    $('dot').classList.add('on'); $('liveText').textContent = 'Çalışıyor';
+    if (!cfg) load(); // the first load failed (app was closed): try again now
+  };
+  // A save from another tab (or this one) arrives here. Take it over unless
+  // this tab has unsaved edits, which would otherwise be lost.
+  es.addEventListener('config', e => {
+    if (!cfg || !catalog.length || e.data === savedJSON) return;
+    const next = JSON.parse(e.data);
+    if (JSON.stringify(next) === savedJSON) return;
+    if (!updateDirty()) {
+      cfg = next; savedJSON = JSON.stringify(next);
+      render();
+    } else {
+      savedJSON = JSON.stringify(next);
+      $('savedMsg').textContent = 'Ayarlar başka bir pencerede değişti. Kaydedersen buradaki hâli geçerli olur.';
+      $('savedMsg').className = 'msg';
+      updateDirty();
+    }
+  });
+  es.onerror = () => { $('dot').classList.remove('on'); $('liveText').textContent = 'Uygulama kapalı'; };
+})();
+</script>
+</body>
+</html>
