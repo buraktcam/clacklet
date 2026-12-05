@@ -30,9 +30,27 @@
     return c.wave ? Math.round(c.size * 0.35) : 0;
   }
 
-  // Room around the keys so glow and wave are never cut off by the OBS source.
+  // Themes (see overlay.html) draw outlines, tilts and offset shadows
+  // outside the key box. These are their sizes in px for a given key size.
+  function themeMetrics(c) {
+    const s = c.size;
+    switch (c.theme) {
+      case 'pixel': { const u = Math.max(2, Math.round(s / 16)); return { u, extra: u * 2 }; }
+      case 'sticker': { const ring = Math.max(3, Math.round(s * 0.07)); return { ring, extra: ring * 2 + 6 }; }
+      case 'doodle': { const ink = Math.max(2, Math.round(s / 26)); const off = Math.max(3, Math.round(s / 16)); return { ink, off, extra: off + 4 }; }
+      default: return { extra: 0 };
+    }
+  }
+
+  // Label size relative to the classic look: the pixel font is very wide,
+  // the handwriting font small for its size.
+  const THEME_FONT = { pixel: 0.62, sticker: 1.05, doodle: 1.2 };
+  function themeFontScale(c) { return THEME_FONT[c.theme] || 1; }
+
+  // Room around the keys so glow, wave and theme outlines are never cut off
+  // by the OBS source.
   function padding(c) {
-    return 6 + Math.max(glowRadius(c), waveRadius(c));
+    return 6 + Math.max(glowRadius(c), waveRadius(c)) + themeMetrics(c).extra;
   }
 
   function keyUnits(c, k, cat) {
@@ -75,5 +93,5 @@
     return Math.max(9, Math.min(base * 0.8, (wPx * 0.78) / (len * 0.58)));
   }
 
-  window.Clacklet = { hexToRgb, rgba, textOn, glowRadius, waveRadius, padding, compute, fontSize, keyUnits };
+  window.Clacklet = { hexToRgb, rgba, textOn, glowRadius, waveRadius, padding, compute, fontSize, keyUnits, themeMetrics, themeFontScale };
 })();

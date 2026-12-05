@@ -47,6 +47,7 @@
   .seg button { border: 0; background: transparent; color: var(--muted); padding: 5px 12px; border-radius: 7px;
                 font: inherit; font-size: 13px; cursor: pointer; }
   .seg button[aria-pressed="true"] { background: var(--field); color: var(--text); }
+  .seg button:disabled { opacity: .4; cursor: default; }
   .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 10px 0 0; flex-wrap: wrap; }
   .hint { color: var(--muted); font-size: 13px; margin: 8px 0 0; }
   .f { display: block; margin: 0 0 16px; }
@@ -160,6 +161,15 @@
   <div class="grid2">
     <section class="card" style="margin:0">
       <h2 style="margin-bottom:14px">Görünüm</h2>
+      <div class="f"><span>Tema</span>
+        <div class="seg" id="themeSeg">
+          <button data-theme="classic" aria-pressed="true">Klasik</button>
+          <button data-theme="pixel" aria-pressed="false">Piksel</button>
+          <button data-theme="sticker" aria-pressed="false">Çıkartma</button>
+          <button data-theme="doodle" aria-pressed="false">Defter</button>
+        </div>
+        <p class="hint" id="themeHint"></p>
+      </div>
       <div class="f"><span>Tuş stili</span>
         <div class="seg" id="styleSeg">
           <button data-style="dark" aria-pressed="true">Koyu tuşlar</button>
@@ -374,6 +384,12 @@
   }
 
   /* ---------- render ---------- */
+  const THEME_HINTS = {
+    classic: 'Sade, yuvarlak köşeli tuşlar.',
+    pixel: 'Basamaklı piksel köşeler ve piksel yazı. Basınca tuş iner, köşede piksel bir kalp çıkar. Koyu/açık tuş stili çalışır.',
+    sticker: 'Beyaz kenarlı, hafif yamuk çıkartmalar. Basınca düzleşir ve köşesine kalp yapışır. Renkler temanın kendi pastelleri.',
+    doodle: 'Elle çizilmiş titrek kenarlar. Basınca tuşun rengiyle fosforlu kalem çekilir. Açık stil kâğıt, koyu stil tebeşir tahtası gibi.',
+  };
   function seg(id, attr, value) {
     document.querySelectorAll(`#${id} button`).forEach(b => b.setAttribute('aria-pressed', String(b.dataset[attr] === value)));
   }
@@ -419,6 +435,12 @@
     document.documentElement.style.setProperty('--accent', cfg.accent);
     document.querySelectorAll('.sw').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.c.toLowerCase() === cfg.accent.toLowerCase())));
     seg('styleSeg', 'style', cfg.style);
+    seg('themeSeg', 'theme', cfg.theme);
+    $('themeHint').textContent = THEME_HINTS[cfg.theme] || '';
+    // Each theme draws its own corners; the sticker theme has its own colors.
+    $('radius').disabled = cfg.theme === 'pixel' || cfg.theme === 'doodle';
+    document.querySelectorAll('#styleSeg button').forEach(b => { b.disabled = cfg.theme === 'sticker'; });
+    $('opacity').disabled = cfg.theme === 'sticker';
     seg('layoutSeg', 'layout', cfg.layout);
     seg('idleSeg', 'idle', cfg.idle.mode);
 
@@ -447,6 +469,7 @@
   $('accent').addEventListener('input', e => { cfg.accent = e.target.value.toUpperCase(); changed({ keepChips: true }); });
   $('accent').addEventListener('change', () => renderChips());
   document.querySelectorAll('#styleSeg button').forEach(b => b.addEventListener('click', () => { cfg.style = b.dataset.style; changed(); }));
+  document.querySelectorAll('#themeSeg button').forEach(b => b.addEventListener('click', () => { cfg.theme = b.dataset.theme; changed({ keepChips: true }); }));
   document.querySelectorAll('#layoutSeg button').forEach(b => b.addEventListener('click', () => setLayout(b.dataset.layout)));
   document.querySelectorAll('#idleSeg button').forEach(b => b.addEventListener('click', () => { cfg.idle.mode = b.dataset.idle; changed({ keepChips: true }); }));
   document.querySelectorAll('#bgSeg button').forEach(b => b.addEventListener('click', () => {

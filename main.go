@@ -4,7 +4,7 @@
 // Source on 127.0.0.1.
 package main
 
-var version = "1.2.0"
+var version = "1.4.0"
 
 func newApp() *App {
 	store := LoadConfig(configPath())

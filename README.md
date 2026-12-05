@@ -40,6 +40,7 @@ Clacklet bu fikirden doğdu.
 - 🎯 **İstediğin tuşu seç.** Ayar sayfasındaki klavyeden tıkla, gerisini Clacklet halletsin. Varsayılan olarak W A S D gelir.
 - ⌨️ **Gerçek klavye düzeni ya da serbest yerleşim.** Tuşlar klavyedeki yerlerinde dursun ya da sürükleyip istediğin gibi diz.
 - 🎨 **Kendi renklerin.** Tek bir vurgu rengi seç ya da her tuşa ayrı renk ver.
+- 🧸 **Temalar.** Klasik görünümün yanında Piksel, Çıkartma ve Defter temaları var. Yazı tipleri programın içinde gelir (SIL Open Font License, `web/fonts`), internete bağlanmaz.
 - ✨ **Parlama ve dalga efektleri.** Her basış hissedilsin.
 - 🌙 **Boşta kalınca kenara çekilsin.** Menüdeyken ya da sohbet ederken silikleşsin veya tamamen gizlensin; ilk tuşta geri gelsin.
 - 🇹🇷 **Türkçe klavyeyi tanır.** Ğ, Ü, Ş, İ, Ö, Ç tuşları doğru yerde, doğru adla görünür.

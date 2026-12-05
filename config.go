@@ -36,6 +36,7 @@ type Config struct {
 	Version      int         `json:"version"`
 	Port         int         `json:"port"`
 	Style        string      `json:"style"`  // "dark" or "light"
+	Theme        string      `json:"theme"`  // "classic", "pixel", "sticker" or "doodle"
 	Accent       string      `json:"accent"` // #RRGGBB
 	Size         int         `json:"size"`
 	Gap          int         `json:"gap"`
@@ -59,6 +60,7 @@ func DefaultConfig() Config {
 		Version:      configVersion,
 		Port:         7878,
 		Style:        "dark",
+		Theme:        "classic",
 		Accent:       "#EF9F27",
 		Size:         64,
 		Gap:          8,
@@ -73,6 +75,10 @@ func DefaultConfig() Config {
 		Idle:         IdleConfig{Mode: "always", Delay: 5, Opacity: 25},
 	}
 }
+
+// validThemes are the key looks the overlay can draw. "classic" is the
+// original look, which still follows Style, Radius and Opacity.
+var validThemes = map[string]bool{"classic": true, "pixel": true, "sticker": true, "doodle": true}
 
 var hexColor = regexp.MustCompile(`^#[0-9a-fA-F]{6}$`)
 
@@ -106,6 +112,9 @@ func (c *Config) Normalize() {
 	}
 	if c.Style != "dark" && c.Style != "light" {
 		c.Style = d.Style
+	}
+	if !validThemes[c.Theme] {
+		c.Theme = d.Theme
 	}
 	if !hexColor.MatchString(c.Accent) {
 		c.Accent = d.Accent

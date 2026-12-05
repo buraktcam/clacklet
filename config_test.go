@@ -52,3 +52,25 @@ func TestConfigBackedUpAfterLoadError(t *testing.T) {
 		t.Fatal("load error not cleared after a successful save")
 	}
 }
+
+func TestThemeNormalize(t *testing.T) {
+	for _, in := range []string{"", "neon", "PIXEL"} {
+		c := DefaultConfig()
+		c.Theme = in
+		c.Normalize()
+		if c.Theme != "classic" {
+			t.Fatalf("theme %q normalized to %q", in, c.Theme)
+		}
+	}
+	c := DefaultConfig()
+	c.Theme = "sticker"
+	c.Normalize()
+	if c.Theme != "sticker" {
+		t.Fatalf("valid theme changed to %q", c.Theme)
+	}
+	// Files written before themes existed keep the classic look.
+	old, err := parseConfig([]byte(`{"version":2,"style":"light"}`))
+	if err != nil || old.Theme != "classic" {
+		t.Fatalf("old file theme = %q, %v", old.Theme, err)
+	}
+}

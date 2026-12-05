@@ -38,6 +38,99 @@
     from { inset: 0; opacity: .9; }
     to { inset: calc(var(--wave-r) * -1); opacity: 0; border-radius: calc(var(--radius) + var(--wave-r) * .6); }
   }
+  /* ---------- themes ----------
+     Fonts are bundled (web/fonts, SIL OFL), so the overlay never goes online.
+     Pressed keys always use the key's own color (--c), so accent and
+     per-key colors keep working in every theme. */
+  @font-face { font-family: "Clk Pixel"; src: url(/assets/fonts/pixel-latin.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+2000-206F, U+20AC, U+2190-2193; }
+  @font-face { font-family: "Clk Pixel"; src: url(/assets/fonts/pixel-ext.woff2) format("woff2"); unicode-range: U+0100-0130, U+0132-024F, U+1E00-1EFF; }
+  @font-face { font-family: "Clk Sticker"; font-weight: 800; src: url(/assets/fonts/sticker-latin.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+2000-206F, U+20AC, U+2190-2193; }
+  @font-face { font-family: "Clk Sticker"; font-weight: 800; src: url(/assets/fonts/sticker-ext.woff2) format("woff2"); unicode-range: U+0100-0130, U+0132-024F, U+1E00-1EFF; }
+  @font-face { font-family: "Clk Doodle"; src: url(/assets/fonts/doodle-latin.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+2000-206F, U+20AC, U+2190-2193; }
+  @font-face { font-family: "Clk Doodle"; src: url(/assets/fonts/doodle-ext.woff2) format("woff2"); unicode-range: U+0100-0130, U+0132-024F, U+1E00-1EFF; }
+
+  /* Pixel: stepped corners drawn with four offset shadows, a highlight
+     pixel, and a pixel heart that pops up on press. */
+  body.t-pixel .key {
+    border-radius: 0; font-family: "Clk Pixel", ui-monospace, monospace; font-weight: 400;
+    background: var(--t-face); color: var(--t-ink); padding-bottom: var(--u);
+    box-shadow: 0 calc(var(--u) * -1) 0 0 var(--t-line), 0 var(--u) 0 0 var(--t-line),
+                calc(var(--u) * -1) 0 0 0 var(--t-line), var(--u) 0 0 0 var(--t-line),
+                inset 0 calc(var(--u) * -1) 0 0 var(--t-shade);
+    transition: none;
+  }
+  body.t-pixel .key::before {
+    content: ""; position: absolute; left: var(--u); top: var(--u); width: var(--u); height: var(--u);
+    background: rgba(255, 255, 255, .6);
+  }
+  body.t-pixel .key.on {
+    background: var(--c); color: var(--ct); padding: var(--u) 0 0;
+    transform: translateY(calc(var(--u) * var(--pf)));
+    box-shadow: 0 calc(var(--u) * -1) 0 0 var(--t-line), 0 var(--u) 0 0 var(--t-line),
+                calc(var(--u) * -1) 0 0 0 var(--t-line), var(--u) 0 0 0 var(--t-line),
+                inset 0 var(--u) 0 0 rgba(0, 0, 0, .22), 0 0 var(--glow-r) var(--glow-s) var(--gc);
+  }
+  body.t-pixel .key.on::before { background: rgba(0, 0, 0, .18); top: auto; bottom: var(--u); left: auto; right: var(--u); }
+  body.t-pixel .key.on::after {
+    content: ""; position: absolute; top: var(--u); right: var(--u);
+    width: calc(var(--u) * 3.5); height: calc(var(--u) * 3);
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 6' shape-rendering='crispEdges'%3E%3Cpath d='M1 0h2v1h1V0h2v1h1v2H6v1H5v1H4v1H3V5H2V4H1V3H0V1h1z' fill='%23fff'/%3E%3C/svg%3E") center / contain no-repeat;
+    filter: drop-shadow(calc(var(--u) / 2) calc(var(--u) / 2) 0 rgba(0, 0, 0, .35));
+    animation: px-pop 180ms steps(3) both;
+  }
+  @keyframes px-pop { from { transform: translateY(var(--u)); opacity: 0; } to { transform: none; opacity: 1; } }
+
+  /* Sticker: die-cut stickers with a white edge, stuck on a little crooked.
+     A press flattens the sticker and slaps a small heart on its corner. */
+  body.t-sticker .key {
+    font-family: "Clk Sticker", "Segoe UI", sans-serif; font-weight: 800;
+    background: var(--pastel); color: #3a2340; padding-top: 2px;
+    box-shadow: 0 0 0 var(--ring) #fff, 0 0 0 calc(var(--ring) + 2px) var(--t-line),
+                0 calc(var(--ring) * .9) 0 calc(var(--ring) + 2px) rgba(0, 0, 0, .3);
+    transform: rotate(var(--tilt));
+    transition: transform 140ms cubic-bezier(.3, 1.6, .5, 1), background-color 60ms, color 60ms, box-shadow 90ms;
+  }
+  body.t-sticker .key::before {
+    content: ""; position: absolute; left: 12%; top: 11%; width: 26%; height: 11%; min-height: 3px;
+    border-radius: 99px; background: rgba(255, 255, 255, .6); transform: rotate(-10deg);
+  }
+  body.t-sticker .key.on {
+    background: var(--c); color: var(--ct);
+    transform: rotate(0deg) translateY(var(--press)) scale(.95);
+    box-shadow: 0 0 0 var(--ring) #fff, 0 0 0 calc(var(--ring) + 2px) var(--t-line),
+                0 1px 0 calc(var(--ring) + 2px) rgba(0, 0, 0, .3), 0 0 var(--glow-r) var(--glow-s) var(--gc);
+  }
+  body.t-sticker .key.on::after {
+    content: ""; position: absolute; top: calc(var(--ring) * -1.8); right: calc(var(--ring) * -1.8);
+    width: calc(var(--ring) * 4.2); height: calc(var(--ring) * 4.2); min-width: 13px; min-height: 13px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 22'%3E%3Cpath d='M12 20 L3.6 11.6 A5 5 0 0 1 12 4.6 A5 5 0 0 1 20.4 11.6 Z' fill='%23FFE45C' stroke='%233A2340' stroke-width='2.4' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+    animation: st-pop 260ms cubic-bezier(.3, 1.8, .5, 1) both;
+  }
+  @keyframes st-pop { from { transform: scale(0) rotate(-40deg); } to { transform: scale(1) rotate(14deg); } }
+
+  /* Doodle: hand-drawn keys with wobbly ink edges (chalk on the dark
+     style). A press swipes a highlighter in the key's color across it. */
+  body.t-doodle .key {
+    font-family: "Clk Doodle", "Comic Sans MS", cursive; font-weight: 400;
+    background: var(--t-face); color: var(--t-ink); isolation: isolate;
+    border: var(--ink) solid var(--t-ink); border-radius: var(--wob);
+    box-shadow: var(--off) var(--off) 0 0 var(--t-ink);
+    transform: rotate(var(--tilt));
+    transition: transform 70ms, box-shadow 70ms;
+  }
+  body.t-doodle .key::before {
+    content: ""; position: absolute; left: 10%; right: 9%; top: 24%; bottom: 20%; z-index: -1;
+    background: var(--c); opacity: .78; border-radius: 40% 12% 35% 10% / 20% 40% 15% 45%;
+    transform: rotate(-3deg) skewX(-12deg) scaleX(0); transform-origin: left center;
+    transition: transform 110ms ease-out;
+  }
+  body.t-doodle .key.on {
+    background: var(--t-face); color: var(--t-ink);
+    transform: rotate(calc(var(--tilt) * -1)) translate(calc(var(--off) * .6 * var(--pf)), calc(var(--off) * .6 * var(--pf)));
+    box-shadow: calc(var(--off) * (1 - .6 * var(--pf))) calc(var(--off) * (1 - .6 * var(--pf))) 0 0 var(--t-ink),
+                0 0 var(--glow-r) var(--glow-s) var(--gc);
+  }
+  body.t-doodle .key.on::before { transform: rotate(-3deg) skewX(-12deg) scaleX(1); }
 </style>
 <script src="/assets/layout.js"></script>
 </head>
@@ -60,8 +153,56 @@
     }).catch(() => {});
   }
 
+  // Small stable per-key variation (tilt, sticker color, wobble), so the
+  // same key always looks the same.
+  function hash(str) {
+    let h = 2166136261;
+    for (let i = 0; i < str.length; i++) h = Math.imul(h ^ str.charCodeAt(i), 16777619);
+    return h >>> 0;
+  }
+  const PASTELS = ['#FFB3C7', '#B5E8FF', '#C9F2B0', '#FFE08C', '#D9C2FF', '#FFC6A1'];
+  // Uneven corner radii (as fractions of the key size) make the edge look
+  // drawn by hand.
+  const WOBBLES = [
+    [.55, .1, .45, .12, .12, .5, .1, .55],
+    [.12, .55, .1, .45, .5, .1, .55, .12],
+    [.45, .12, .55, .1, .1, .55, .12, .45],
+  ];
+  function wobble(i, size) {
+    const r = WOBBLES[i].map(f => Math.round(f * size) + 'px');
+    return `${r.slice(0, 4).join(' ')} / ${r.slice(4).join(' ')}`;
+  }
+  const THEME_COLORS = {
+    pixel: {
+      dark: a => ({ face: `rgba(58,51,87,${a})`, ink: '#f2edff', line: '#120f1e', shade: 'rgba(0,0,0,.35)' }),
+      light: a => ({ face: `rgba(242,236,255,${a})`, ink: '#2b2148', line: '#2b2148', shade: 'rgba(43,33,72,.22)' }),
+    },
+    sticker: {
+      dark: () => ({ face: '', ink: '#3a2340', line: '#3a2340', shade: '' }),
+      light: () => ({ face: '', ink: '#3a2340', line: '#3a2340', shade: '' }),
+    },
+    doodle: {
+      dark: a => ({ face: `rgba(38,40,46,${a})`, ink: '#f4f1e8', line: '#f4f1e8', shade: '' }),
+      light: a => ({ face: `rgba(255,253,246,${a})`, ink: '#2a2a3a', line: '#2a2a3a', shade: '' }),
+    },
+  };
+
+  function themeOf(c) { return THEME_COLORS[c.theme] ? c.theme : 'classic'; }
+
   function applyTheme(c) {
     const a = c.opacity / 100;
+    const theme = themeOf(c);
+    document.body.className = 't-' + theme;
+    const m = Clacklet.themeMetrics(c);
+    root.setProperty('--pf', c.pressEffect ? '1' : '0');
+    for (const k of ['u', 'ring', 'ink', 'off']) if (m[k] != null) root.setProperty('--' + k, m[k] + 'px');
+    if (theme !== 'classic') {
+      const t = THEME_COLORS[theme][c.style === 'light' ? 'light' : 'dark'](a);
+      root.setProperty('--t-face', t.face);
+      root.setProperty('--t-ink', t.ink);
+      root.setProperty('--t-line', t.line);
+      root.setProperty('--t-shade', t.shade);
+    }
     root.setProperty('--radius', c.radius + 'px');
     root.setProperty('--press', c.pressEffect ? '2px' : '0px');
     const g = Clacklet.glowRadius(c);
@@ -83,6 +224,7 @@
     if (!byId || !cfg) return;
     applyTheme(cfg);
     const L = Clacklet.compute(cfg, byId);
+    const theme = themeOf(cfg);
     board.textContent = '';
     els = {};
     board.style.width = L.width + 'px';
@@ -95,7 +237,18 @@
       el.style.top = it.y + 'px';
       el.style.width = it.w + 'px';
       el.style.height = it.h + 'px';
-      el.style.fontSize = Clacklet.fontSize(it.cat.label, it.w, cfg.size) + 'px';
+      el.style.fontSize = (Clacklet.fontSize(it.cat.label, it.w, cfg.size) * Clacklet.themeFontScale(cfg)) + 'px';
+      const h = hash(it.id);
+      // Wide keys tilt less, so Space does not swing far out of line.
+      const calm = Math.min(1, (cfg.size * 1.2) / it.w);
+      if (theme === 'sticker') {
+        el.style.setProperty('--tilt', ([-3, -2, -1.5, 1.5, 2, 3][h % 6] * calm) + 'deg');
+        // Stickers stay solid: see-through pastels turn muddy over a game.
+        el.style.setProperty('--pastel', PASTELS[(h >>> 3) % PASTELS.length]);
+      } else if (theme === 'doodle') {
+        el.style.setProperty('--tilt', ([-1, -0.6, 0.6, 1][h % 4] * calm) + 'deg');
+        el.style.setProperty('--wob', wobble((h >>> 2) % WOBBLES.length, cfg.size));
+      }
       el.style.setProperty('--c', color);
       el.style.setProperty('--ct', Clacklet.textOn(color));
       el.style.setProperty('--gc', Clacklet.rgba(color, 0.75));
